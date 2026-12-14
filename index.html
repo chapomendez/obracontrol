@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#24201c">
 <title>ObraControl</title>
 <style>
@@ -69,6 +69,68 @@ textarea{min-height:90px}
 .gantt{position:relative;height:16px;background:#f0ece4;border-radius:5px;min-width:120px}
 .gantt i{position:absolute;top:2px;bottom:2px;background:#3b6ea8;border-radius:4px}
 .empty{text-align:center;color:var(--mut);padding:26px 10px}
+
+/* ---------- Adaptación a pantallas ---------- */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.plist .card{margin-bottom:0}
+.plist>.empty{grid-column:1/-1}
+.cols{display:block}
+.card.mt{margin-top:10px}
+.proj{transition:box-shadow .15s,transform .15s}
+@supports(padding:max(0px)){
+ header{padding-top:max(14px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+ nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(hover:hover){
+ .proj:hover{box-shadow:0 6px 18px rgba(0,0,0,.09);transform:translateY(-1px)}
+ tr:hover>td{background:var(--soft)}
+ button.s:hover,.tabs button:hover{border-color:#cfc8bb}
+}
+@media(pointer:coarse){
+ button.p,button.s{min-height:42px}
+ .tabs button{min-height:40px}
+ button.link,button.x{padding:6px 8px}
+ input,select{min-height:44px}
+}
+/* Celular */
+@media(max-width:699px){
+ input,select,textarea{font-size:16px}
+ main{padding:12px}
+ .plist{grid-template-columns:1fr}
+ .hm{display:none}
+ .grid>.kpi:last-child:nth-child(odd){grid-column:1/-1}
+}
+@media(max-width:520px){#howner{display:none}}
+/* Tablet */
+@media(min-width:700px){
+ body{font-size:16px}
+ main{max-width:980px;padding:22px}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+ h2{font-size:24px}
+ nav{justify-content:center;gap:16px}
+ nav button{min-width:96px;font-size:12px}
+}
+/* PC: barra lateral y columnas */
+@media(min-width:1024px){
+ body{padding-bottom:0;padding-left:236px}
+ header{height:58px;margin-left:-236px;padding-top:0;padding-bottom:0;padding-left:20px;padding-right:20px}
+ nav{top:58px;bottom:0;right:auto;width:236px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;padding:16px 12px;border-top:0;border-right:1px solid var(--line)}
+ nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;padding:11px 14px;border-radius:10px;min-width:0;text-align:left}
+ nav button span{width:24px;text-align:center}
+ nav button.on{background:#fdf0e3}
+ nav button.plus{background:var(--acc);color:#fff;margin:6px 0 10px;font-weight:700}
+ nav button.plus span{background:none;box-shadow:none;margin:0;width:24px;height:auto;font-size:22px;color:#fff;display:block}
+ main{max-width:1240px;padding:26px 30px}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+ .cols{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:24px;align-items:start}
+ .cols.eq{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .cols.cfg{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+ .cols.res{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+ .cols.res .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cols.res .card.mt{margin-top:0}
+ .sheet{max-width:660px}
+}
+@media(min-width:1024px) and (hover:hover){nav button:not(.plus):not(.on):hover{background:#f3efe8}}
 </style>
 </head>
 <body>
@@ -268,6 +330,8 @@ document.addEventListener('visibilitychange',()=>{
  if(REMOTE&&loaded&&!document.hidden&&!syncing&&!diff().n&&document.getElementById('modal').innerHTML===''){
   api({action:'getAll'}).then(raw=>{if(!diff().n&&document.getElementById('modal').innerHTML===''){fromRemote(raw);render()}}).catch(()=>{})}});
 
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!needPinOpen)closeModal()});
+
 /* ---------- Cálculos ---------- */
 function calc(p){
  const pa=S.partidas.filter(x=>x.pid==p.id), ga=S.gastos.filter(x=>x.pid==p.id), co=S.cobros.filter(x=>x.pid==p.id);
@@ -314,8 +378,8 @@ function vHome(){
   <div class="kpi"><small>Utilidad en caja</small><b class="${util>=0?'pos':'neg'}">${money(util)}</b></div>
  </div>
  ${alertas?`<div class="alert" style="margin:12px 0">⚠️ ${alertas} proyecto(s) con gasto adelantado respecto al avance de obra.</div>`:''}
- <h3>Proyectos activos</h3>${act.map(cardProj).join('')||'<div class="empty card">Sin proyectos activos. Crea el primero en Proyectos.</div>'}
- <h3>Próximos cobros</h3>${listaCobros(S.cobros.filter(c=>!c.pagado).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4),true)}`;
+ <div class="cols"><div><h3>Proyectos activos</h3><div class="plist">${act.map(cardProj).join('')||'<div class="empty card">Sin proyectos activos. Crea el primero en Proyectos.</div>'}</div></div>
+ <div><h3>Próximos cobros</h3>${listaCobros(S.cobros.filter(c=>!c.pagado).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4),true)}</div></div>`;
 }
 function cardProj(p){
  const c=calc(p);
@@ -329,7 +393,7 @@ function cardProj(p){
 }
 function vProys(){
  return `<div class="row"><h2>Proyectos</h2><button class="p" onclick="A.newProject()">+ Nuevo proyecto</button></div>
- ${S.proyectos.map(cardProj).join('')||'<div class="empty card">Aún no hay proyectos</div>'}`;
+ <div class="plist">${S.proyectos.map(cardProj).join('')||'<div class="empty card">Aún no hay proyectos</div>'}</div>`;
 }
 function listaCobros(arr,showProj){
  if(!arr.length) return '<div class="empty card">Sin cobros pendientes</div>';
@@ -347,7 +411,7 @@ function vCobros(){
  const pend=S.cobros.filter(c=>!c.pagado).sort((a,b)=>a.fecha.localeCompare(b.fecha));
  const pag=S.cobros.filter(c=>c.pagado).sort((a,b)=>b.fecha.localeCompare(a.fecha));
  return `<h2>Cobros y pagos</h2><div class="kpi" style="margin-bottom:10px"><small>Total por cobrar</small><b>${money(sum(pend,c=>c.monto))}</b></div>
- <h3>Pendientes</h3>${listaCobros(pend,true)}<h3>Cobrados</h3>${listaCobros(pag,true)}<h3>Por pagar a proveedores</h3>${listaPagar()}`;
+ <div class="cols eq"><div><h3>Pendientes</h3>${listaCobros(pend,true)}</div><div><h3>Cobrados</h3>${listaCobros(pag,true)}</div><div><h3>Por pagar a proveedores</h3>${listaPagar()}</div></div>`;
 }
 function vDetalle(){
  const p=proj(ui.pid); if(!p){ui.view='proys';return vProys()}
@@ -366,7 +430,7 @@ function vDetalle(){
  <div class="tabs">${tabs.map(([k,t])=>`<button class="${ui.tab===k?'on':''}" onclick="A.tab('${k}')">${t}</button>`).join('')}</div>${body}`;
 }
 function tResumen(p,c){
- return `<div class="grid">
+ return `<div class="cols res"><div><div class="grid">
   <div class="kpi"><small>Contratado</small><b>${money(c.contratado)}</b>${c.extras?'<small>incluye extras '+money(c.extras)+'</small>':''}<small>con IVA ${S.config.iva}%: ${money(c.contratado*(1+S.config.iva/100))}</small></div>
   <div class="kpi"><small>Cobrado</small><b class="pos">${money(c.cobrado)}</b></div>
   <div class="kpi"><small>Por cobrar</small><b>${money(c.pend)}</b></div>
@@ -374,14 +438,14 @@ function tResumen(p,c){
   <div class="kpi"><small>Utilidad en caja</small><b class="${c.utilAct>=0?'pos':'neg'}">${money(c.utilAct)}</b></div>
   <div class="kpi"><small>Utilidad proyectada</small><b class="${c.utilProy>=0?'pos':'neg'}">${money(c.utilProy)}</b><small>${c.contratado?pct(c.utilProy/c.contratado):'—'} del contrato ${c.contratado&&c.utilProy/c.contratado*100<S.config.margen?'<span class="chip warn">bajo meta '+S.config.margen+'%</span>':''}</small></div>
  </div>
- <div class="card" style="margin-top:10px"><h3 style="margin-top:0">Avance físico vs. financiero</h3>
+ </div><div><div class="card mt"><h3 style="margin-top:0">Avance físico vs. financiero</h3>
   <div class="lbl"><span>Avance de obra</span><span>${pct(c.fis)}</span></div><div class="bar g"><i style="width:${c.fis*100}%"></i></div>
   <div class="lbl"><span>Costo ejercido (${money(c.gastado)} de ${money(c.costoEst)})</span><span>${pct(c.fin)}</span></div><div class="bar ${c.alerta?'r':'b'}"><i style="width:${Math.min(c.fin,1)*100}%"></i></div>
   <div class="lbl"><span>Cobrado del contrato</span><span>${c.contratado?pct(c.cobrado/c.contratado):'—'}</span></div><div class="bar"><i style="width:${c.contratado?Math.min(c.cobrado/c.contratado,1)*100:0}%"></i></div>
   ${c.alerta?`<div class="alert">⚠️ El gasto va por encima del avance. Revisa partidas con sobrecosto.</div>`:''}
   ${c.sinProg>0?`<div class="mut" style="margin-top:10px">Hay ${money(c.sinProg)} del contrato sin programar en cobros.</div>`:''}
  </div>
- ${c.cb.some(x=>x.estatus==='Pendiente')?`<div class="alert" style="background:#fdf0d5;border-color:#ecd49a;color:#7a5410">Hay extras pendientes de aprobar por ${money(sum(c.cb.filter(x=>x.estatus==='Pendiente'),x=>x.monto))}. Revisa la pestaña Extras.</div>`:''}<div class="actions"><button class="s" onclick="A.estado('${p.id}')">📄 Estado de cuenta (copiar)</button></div>`;
+ ${c.cb.some(x=>x.estatus==='Pendiente')?`<div class="alert" style="background:#fdf0d5;border-color:#ecd49a;color:#7a5410">Hay extras pendientes de aprobar por ${money(sum(c.cb.filter(x=>x.estatus==='Pendiente'),x=>x.monto))}. Revisa la pestaña Extras.</div>`:''}<div class="actions"><button class="s" onclick="A.estado('${p.id}')">📄 Estado de cuenta (copiar)</button></div></div></div>`;
 }
 function tPartidas(p,c){
  const dates=c.pa.flatMap(x=>[x.ini,x.fin]).concat([p.inicio,p.fin]).filter(Boolean).sort();
@@ -392,11 +456,11 @@ function tPartidas(p,c){
   const l=x.ini?(new Date(x.ini)-t0)/rng*100:0, w=x.ini&&x.fin?Math.max((new Date(x.fin)-new Date(x.ini))/rng*100,2):0;
   return `<tr><td><b>${esc(x.concepto)}</b><div class="mut">${x.cant} ${esc(x.unidad)} × ${money(x.pu)}</div>
    <div class="gantt" style="margin-top:5px"><i style="left:${l}%;width:${w}%"></i><span style="position:absolute;left:${todayPos}%;top:0;bottom:0;border-left:2px solid var(--acc)"></span></div></td>
-   <td class="n">${money(x.cant*x.pu)}</td><td class="n">${money(x.costoEst)}</td><td class="n ${dev<0?'neg':''}">${money(gx)}</td>
+   <td class="n">${money(x.cant*x.pu)}</td><td class="n hm">${money(x.costoEst)}</td><td class="n ${dev<0?'neg':''}">${money(gx)}</td>
    <td class="n"><button class="link" onclick="A.avance('${x.id}')">${pct(x.avance)}</button></td><td style="white-space:nowrap"><button class="link" onclick="A.editPartida('${x.id}')">✎</button><button class="x" onclick="A.del('partidas','${x.id}')">×</button></td></tr>`}).join('');
  return `<div class="actions"><button class="p" onclick="A.addPartida('${p.id}')">+ Partida</button></div>
- <div class="card scroll"><table><tr><th>Concepto / cronograma</th><th class="n">Venta</th><th class="n">Costo est.</th><th class="n">Gastado</th><th class="n">Avance</th><th></th></tr>${rows||'<tr><td colspan="6" class="empty">Sin partidas</td></tr>'}
- <tr><td><b>Total partidas</b></td><td class="n"><b>${money(c.baseVenta)}</b></td><td class="n"><b>${money(c.baseCosto)}</b></td><td class="n"><b>${money(c.gastado)}</b></td><td class="n"><b>${pct(c.fisBase)}</b></td><td></td></tr></table>
+ <div class="card scroll"><table><tr><th>Concepto / cronograma</th><th class="n">Venta</th><th class="n hm">Costo est.</th><th class="n">Gastado</th><th class="n">Avance</th><th></th></tr>${rows||'<tr><td colspan="6" class="empty">Sin partidas</td></tr>'}
+ <tr><td><b>Total partidas</b></td><td class="n"><b>${money(c.baseVenta)}</b></td><td class="n hm"><b>${money(c.baseCosto)}</b></td><td class="n"><b>${money(c.gastado)}</b></td><td class="n"><b>${pct(c.fisBase)}</b></td><td></td></tr></table>
  <div class="mut" style="margin-top:8px">La línea naranja del cronograma es hoy. Toca el % de avance para actualizarlo.</div></div>`;
 }
 function tCambios(p,c){
@@ -426,19 +490,19 @@ function vConfig(){
  const C=S.config,E=C.empresa;
  const cat=C.catalogo.map(x=>`<tr><td><b>${esc(x.c)}</b></td><td>${esc(x.u)}</td><td class="n">${money(x.pu)}</td><td class="n">${Math.round(x.k*100)}%</td><td class="n"><button class="link" onclick="A.cfgPartida('${x.id}')">Editar</button> <button class="x" onclick="A.cfgPartidaDel('${x.id}')">×</button></td></tr>`).join('');
  const prov=C.proveedores.map(x=>`<tr><td><b>${esc(x.nombre)}</b><div class="mut">${esc(x.esp)}${x.tel?' · '+esc(x.tel):''}</div></td><td class="n"><button class="link" onclick="A.cfgProv('${x.id}')">Editar</button> <button class="x" onclick="A.cfgProvDel('${x.id}')">×</button></td></tr>`).join('');
- return `<h2>Configuración</h2>
- <div class="card"><div class="row"><b>Datos de la empresa</b><button class="s" onclick="A.cfgEmpresa()">Editar</button></div>
-  <div class="mut" style="margin-top:6px"><b style="color:var(--ink)">${esc(E.nombre)}</b>${E.responsable?' · '+esc(E.responsable):''}<br>${[E.tel,E.correo].filter(Boolean).map(esc).join(' · ')||'Sin teléfono ni correo'}<br>${E.rfc?'RFC '+esc(E.rfc):'Sin RFC'}${E.direccion?' · '+esc(E.direccion):''}</div></div>
- <div class="card"><div class="row"><b>Parámetros</b><button class="s" onclick="A.cfgParams()">Editar</button></div>
-  <div class="mut" style="margin-top:6px">IVA: ${C.iva}%<br>Margen de utilidad objetivo: ${C.margen}%<br>Alerta si el costo ejercido supera el avance por ${C.umbral} puntos</div></div>
- <div class="row"><h3>Catálogo de partidas</h3><button class="p" onclick="A.cfgPartida()">+ Agregar</button></div>
- <div class="card scroll"><table><tr><th>Concepto</th><th>Unidad</th><th class="n">Precio</th><th class="n">Costo %</th><th></th></tr>${cat||'<tr><td colspan="5" class="empty">Catálogo vacío</td></tr>'}</table><div class="mut" style="margin-top:8px">El costo % es el costo estimado como porcentaje del precio al cliente. Se usa al crear partidas.</div></div>
- <div class="row"><h3>Tipos de obra</h3><button class="p" onclick="A.cfgTipo()">+ Agregar</button></div>
- <div class="card">${C.tipos.map((t,i)=>`<span class="chip acc" style="margin:3px">${esc(t)} <button class="x" style="font-size:14px" onclick="A.cfgTipoDel(${i})">×</button></span>`).join('')||'<span class="mut">Sin tipos</span>'}</div>
- <div class="row"><h3>Proveedores y subcontratistas</h3><button class="p" onclick="A.cfgProv()">+ Agregar</button></div>
- <div class="card scroll"><table>${prov||'<tr><td class="empty">Sin proveedores</td></tr>'}</table><div class="mut" style="margin-top:8px">Aparecen como sugerencia al registrar un gasto.</div></div>
- <h3>Datos</h3><div class="card"><div class="actions" style="margin:0"><button class="s" onclick="A.respaldo()">Copiar respaldo</button><button class="s" onclick="A.restaurar()">Restaurar respaldo</button>${REMOTE?'<button class="s" onclick="A.cargarEjemplo()">Cargar datos de ejemplo</button>':''}</div>
+ const emp=`<div class="card"><div class="row"><b>Datos de la empresa</b><button class="s" onclick="A.cfgEmpresa()">Editar</button></div>
+  <div class="mut" style="margin-top:6px"><b style="color:var(--ink)">${esc(E.nombre)}</b>${E.responsable?' · '+esc(E.responsable):''}<br>${[E.tel,E.correo].filter(Boolean).map(esc).join(' · ')||'Sin teléfono ni correo'}<br>${E.rfc?'RFC '+esc(E.rfc):'Sin RFC'}${E.direccion?' · '+esc(E.direccion):''}</div></div>`;
+ const par=`<div class="card"><div class="row"><b>Parámetros</b><button class="s" onclick="A.cfgParams()">Editar</button></div>
+  <div class="mut" style="margin-top:6px">IVA: ${C.iva}%<br>Margen de utilidad objetivo: ${C.margen}%<br>Alerta si el costo ejercido supera el avance por ${C.umbral} puntos</div></div>`;
+ const catB=`<div class="row"><h3>Catálogo de partidas</h3><button class="p" onclick="A.cfgPartida()">+ Agregar</button></div>
+ <div class="card scroll"><table><tr><th>Concepto</th><th>Unidad</th><th class="n">Precio</th><th class="n">Costo %</th><th></th></tr>${cat||'<tr><td colspan="5" class="empty">Catálogo vacío</td></tr>'}</table><div class="mut" style="margin-top:8px">El costo % es el costo estimado como porcentaje del precio al cliente. Se usa al crear partidas.</div></div>`;
+ const tip=`<div class="row"><h3>Tipos de obra</h3><button class="p" onclick="A.cfgTipo()">+ Agregar</button></div>
+ <div class="card">${C.tipos.map((t,i)=>`<span class="chip acc" style="margin:3px">${esc(t)} <button class="x" style="font-size:14px" onclick="A.cfgTipoDel(${i})">×</button></span>`).join('')||'<span class="mut">Sin tipos</span>'}</div>`;
+ const provB=`<div class="row"><h3>Proveedores y subcontratistas</h3><button class="p" onclick="A.cfgProv()">+ Agregar</button></div>
+ <div class="card scroll"><table>${prov||'<tr><td class="empty">Sin proveedores</td></tr>'}</table><div class="mut" style="margin-top:8px">Aparecen como sugerencia al registrar un gasto.</div></div>`;
+ const dat=`<h3>Datos</h3><div class="card"><div class="actions" style="margin:0"><button class="s" onclick="A.respaldo()">Copiar respaldo</button><button class="s" onclick="A.restaurar()">Restaurar respaldo</button>${REMOTE?'<button class="s" onclick="A.cargarEjemplo()">Cargar datos de ejemplo</button>':''}</div>
   <div class="mut" style="margin-top:8px">${REMOTE?'Tus datos viven en el Google Sheet. Restaurar un respaldo reemplaza también lo que hay en el Sheet.':'Modo local: los datos se guardan solo en este navegador.'}</div></div>`;
+ return `<h2>Configuración</h2><div class="cols cfg"><div>${emp}${par}${tip}${provB}</div><div>${catB}${dat}</div></div>`;
 }
 
 /* ---------- Formularios y acciones ---------- */
