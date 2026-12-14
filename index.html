@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#24201c">
+<title>ObraControl</title>
+<style>
+:root{--bg:#f4f2ee;--card:#fff;--ink:#1f2328;--mut:#6b7280;--line:#e5e1d8;--acc:#e8710a;--acc2:#b85a06;--ok:#2e7d4f;--bad:#c0392b;--warn:#b7791f;--soft:#faf7f2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+header{background:#24201c;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px}
+header b{font-size:17px;letter-spacing:.3px}
+header .logo{background:var(--acc);color:#fff;border-radius:8px;width:30px;height:30px;display:grid;place-items:center;font-weight:800;flex:none}
+header .sp{flex:1}
+header button{background:transparent;border:1px solid #5b534b;color:#d8d2ca;border-radius:8px;padding:5px 9px;font-size:12px;cursor:pointer}
+.sync{font-size:12px;color:#bdb6ac;white-space:nowrap}
+.sync.err{color:#ffb4a8}
+.demo{background:#fff3e0;color:#8a4b08;font-size:12px;padding:6px 16px;border-bottom:1px solid #f1d9b5}
+main{max-width:860px;margin:0 auto;padding:14px}
+h2{margin:6px 0 10px;font-size:20px}
+h3{margin:18px 0 8px;font-size:15px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.kpi small{color:var(--mut);display:block;font-size:12px}
+.kpi b{font-size:21px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.mut{color:var(--mut);font-size:13px}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:600;background:#eee;color:#444}
+.chip.ok{background:#e3f3ea;color:var(--ok)}.chip.bad{background:#fbe5e2;color:var(--bad)}.chip.warn{background:#fdf0d5;color:var(--warn)}.chip.acc{background:#fde8d2;color:var(--acc2)}
+.bar{height:9px;background:#ece8e0;border-radius:9px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:9px}
+.bar.g i{background:var(--ok)}.bar.r i{background:var(--bad)}.bar.b i{background:#3b6ea8}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:8px 0 3px}
+.alert{background:#fbe5e2;border:1px solid #f0bdb6;color:#8d2a1f;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
+.proj{cursor:pointer}
+.proj:active{background:var(--soft)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;color:var(--mut);text-align:left;font-weight:600;padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:8px 4px;border-bottom:1px solid #f0ece4;vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+button.p{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;cursor:pointer}
+button.s{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}
+button.x{background:none;border:0;color:#aaa;font-size:18px;cursor:pointer;padding:0 4px}
+button.link{background:none;border:0;color:var(--acc2);font-weight:600;cursor:pointer;padding:0;font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 0 10px;z-index:6}
+nav button{background:none;border:0;display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--mut);gap:2px;cursor:pointer;min-width:64px}
+nav button span{font-size:20px;line-height:1}
+nav button.on{color:var(--acc2);font-weight:700}
+nav button.plus span{background:var(--acc);color:#fff;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:26px;margin-top:-22px;box-shadow:0 3px 8px rgba(232,113,10,.4)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:#fff;width:100%;max-width:560px;border-radius:18px 18px 0 0;padding:18px;max-height:90vh;overflow:auto}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:18px}}
+.sheet h3{margin:0 0 12px;color:var(--ink);text-transform:none;font-size:18px;letter-spacing:0}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 3px;font-weight:600}
+input,select,textarea{width:100%;padding:10px;border:1px solid #d6d1c7;border-radius:10px;font:inherit;background:#fff}
+textarea{min-height:90px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0ece4;font-size:14px}
+.cat input[type=checkbox]{width:auto}
+.cat input[type=number]{width:70px;padding:5px}
+.gantt{position:relative;height:16px;background:#f0ece4;border-radius:5px;min-width:120px}
+.gantt i{position:absolute;top:2px;bottom:2px;background:#3b6ea8;border-radius:4px}
+.empty{text-align:center;color:var(--mut);padding:26px 10px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">O</div><b id="hname">ObraControl</b><small id="howner" style="color:#d8d2ca;margin-left:6px"></small>
+  <div class="sp"></div><span id="sync" class="sync"></span><button id="hbtn" onclick="A.hbtn()">Actualizar</button>
+</header>
+<div class="demo" id="banner" style="display:none">Modo local de prueba: los datos se guardan solo en este navegador. Para conectarlo a tu Google Sheet pega la URL del Apps Script en <b>API_URL</b>.</div>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="modal"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN: pega aquí la URL de tu Apps Script (termina en /exec).
+   Mientras diga PEGA_AQUI..., la app funciona en modo local de prueba.
+   ===================================================================== */
+const API_URL='https://script.google.com/macros/s/AKfycbw6HmT7BglCw7mRhGXMPG09P3-rtC_Qxf_tSI5PCY_PVtFcA23uCNSklm6Fl7QwKyht/exec';
+
+const REMOTE=/^https:\/\/script\.google\.com\//.test(API_URL);
+const KEY='obracontrol_local_v1', PINKEY='obracontrol_pin';
+const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lset=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>(n||0).toLocaleString('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0});
+const pct=n=>Math.round((n||0)*100)+'%';
+const fd=s=>s?new Date(s+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'short'}):'—';
+const iso=off=>{const d=new Date();d.setDate(d.getDate()+off);return d.toISOString().slice(0,10)};
+const sum=(a,f)=>a.reduce((t,x)=>t+(+f(x)||0),0);
+
+const DEF_CATALOGO=[
+ {c:'Demolición y retiro de escombro',u:'m²',pu:350,k:.65},
+ {c:'Plomería e hidrosanitario',u:'lote',pu:28000,k:.68},
+ {c:'Instalación eléctrica',u:'lote',pu:22000,k:.68},
+ {c:'Firmes y albañilería',u:'m²',pu:620,k:.66},
+ {c:'Piso porcelanato',u:'m²',pu:780,k:.65},
+ {c:'Muros de tablaroca',u:'m²',pu:480,k:.64},
+ {c:'Impermeabilización',u:'m²',pu:210,k:.62},
+ {c:'Pintura',u:'m²',pu:95,k:.60},
+ {c:'Herrería y ventanas',u:'lote',pu:35000,k:.7},
+ {c:'Muebles de cocina',u:'lote',pu:65000,k:.74},
+ {c:'Limpieza final',u:'lote',pu:4500,k:.5}
+];
+
+/* ---------- Datos de ejemplo ---------- */
+function demo(){
+ const S={proyectos:[],partidas:[],gastos:[],cobros:[],bitacora:[],cambios:[]};
+ const P=(o)=>{o.id=uid();S.proyectos.push(o);return o.id};
+ const pa=(pid,concepto,u,cant,pu,k,av,ini,fin)=>{const id=uid();S.partidas.push({id,pid,concepto,unidad:u,cant,pu,costoEst:Math.round(cant*pu*k),avance:av,ini:iso(ini),fin:iso(fin)});return id};
+ const g=(pid,par,off,prov,con,m)=>S.gastos.push({id:uid(),pid,partidaId:par,fecha:iso(off),proveedor:prov,concepto:con,monto:m});
+ const c=(pid,off,con,m,pag)=>S.cobros.push({id:uid(),pid,fecha:iso(off),concepto:con,monto:m,pagado:pag});
+ const n=(pid,off,t)=>S.bitacora.push({id:uid(),pid,fecha:iso(off),nota:t});
+
+ const p1=P({folio:'P-001',cliente:'Familia Rodríguez',tel:'662 123 4567',direccion:'Col. Pitic, Hermosillo',tipo:'Remodelación',inicio:iso(-30),fin:iso(40),estatus:'Activo'});
+ const a1=pa(p1,'Demolición y retiro de escombro','m²',40,350,.65,1,-30,-24);
+ const a2=pa(p1,'Plomería e hidrosanitario','lote',1,28000,.68,.8,-23,-5);
+ const a3=pa(p1,'Instalación eléctrica','lote',1,22000,.68,.6,-20,0);
+ const a4=pa(p1,'Piso porcelanato','m²',60,780,.65,.3,-3,15);
+ const a5=pa(p1,'Muebles de cocina','lote',1,65000,.74,.1,10,32);
+ const a6=pa(p1,'Pintura','m²',220,95,.6,0,28,38);
+ g(p1,a1,-29,'Ferretería El Roble','Herramienta y bolsas escombro',3200);
+ g(p1,a1,-27,'Fletes Sonora','Retiro de escombro',5400);
+ g(p1,a2,-20,'Plomería Mayoreo','Tubería y conexiones',9800);
+ g(p1,a2,-12,'Juan P. (plomero)','Mano de obra',7500);
+ g(p1,a3,-10,'Eléctrica del Norte','Cable y centros de carga',8700);
+ g(p1,a3,-4,'Luis (electricista)','Mano de obra',5200);
+ g(p1,a4,-2,'Cerámicas Hermosillo','Porcelanato 40 m²',17800);
+ c(p1,-30,'Anticipo 30%',49800,true);c(p1,-5,'Estimación 1',30000,true);c(p1,15,'Estimación 2',45000,false);c(p1,38,'Finiquito',41000,false);
+ n(p1,-28,'Se terminó la demolición. Muro de la cocina era de carga: se reforzó con castillo.');
+ n(p1,-6,'Cliente aprobó cambio de piso a porcelanato 60x120.');
+ S.cambios.push({id:uid(),pid:p1,fecha:iso(-6),concepto:'Cambio a porcelanato 60x120 (diferencia)',monto:8500,costo:5600,estatus:'Aprobado',avance:.3});
+ S.cambios.push({id:uid(),pid:p1,fecha:iso(-2),concepto:'Contactos y apagadores adicionales en cocina',monto:3200,costo:2000,estatus:'Pendiente',avance:0});
+ S.gastos.push({id:uid(),pid:p1,partidaId:a4,fecha:iso(-1),proveedor:'Cerámicas Hermosillo',concepto:'Adhesivo y boquilla (a crédito)',monto:4200,pagado:false,vence:iso(6)});
+
+ const p2=P({folio:'P-002',cliente:'Dr. Mendoza',tel:'662 987 6543',direccion:'Villa Satélite, Hermosillo',tipo:'Ampliación',inicio:iso(-20),fin:iso(25),estatus:'Activo'});
+ const b1=pa(p2,'Firmes y albañilería','m²',28,620,.66,.55,-20,-2);
+ const b2=pa(p2,'Muros de tablaroca','m²',60,480,.64,.15,-5,10);
+ const b3=pa(p2,'Herrería y ventanas','lote',1,35000,.7,0,5,15);
+ const b4=pa(p2,'Pintura','m²',90,95,.6,0,18,24);
+ g(p2,b1,-19,'Materiales Cuauhtémoc','Cemento, varilla, block',16500);
+ g(p2,b1,-14,'Cuadrilla Don Chuy','Raya 2 semanas',9800);
+ g(p2,b1,-7,'Materiales Cuauhtémoc','Segundo pedido (faltante)',6900);
+ g(p2,b2,-3,'Tablaroca MX','Paneles y perfiles',7600);
+ c(p2,-20,'Anticipo 40%',25000,true);c(p2,12,'Estimación 1',25000,false);c(p2,25,'Finiquito',12000,false);
+ n(p2,-8,'Faltó material por mala cuantificación; se compró extra de block.');
+ S.gastos.push({id:uid(),pid:p2,partidaId:b2,fecha:iso(-9),proveedor:'Materiales Cuauhtémoc',concepto:'Pedido pendiente de pago',monto:5800,pagado:false,vence:iso(-2)});
+
+ const p3=P({folio:'P-003',cliente:'Constructora Sol',tel:'662 555 0101',direccion:'Blvd. Kino, Hermosillo',tipo:'Impermeabilización',inicio:iso(-70),fin:iso(-45),estatus:'Terminado'});
+ const d1=pa(p3,'Impermeabilización','m²',180,210,.62,1,-70,-50);
+ const d2=pa(p3,'Limpieza final','lote',1,4500,.5,1,-48,-45);
+ g(p3,d1,-65,'Impermex','Sellador y malla',14200);g(p3,d1,-60,'Cuadrilla Don Chuy','Mano de obra',9500);g(p3,d2,-46,'Varios','Limpieza',2000);
+ c(p3,-70,'Anticipo 50%',21150,true);c(p3,-45,'Finiquito',21150,true);
+ return S;
+}
+
+/* ---------- Estado y configuración ---------- */
+function ensureConfig(s){
+ if(!s.cambios)s.cambios=[];if(!s.config)s.config={};const c=s.config;
+ c.empresa=c.empresa||{nombre:'ObraControl',responsable:'Chapo Mendez',tel:'',correo:'',rfc:'',direccion:''};
+ if(!c.empresa.responsable)c.empresa.responsable='Chapo Mendez';
+ if(c.iva==null)c.iva=16;if(c.margen==null)c.margen=20;if(c.umbral==null)c.umbral=12;
+ if(!c.catalogo)c.catalogo=DEF_CATALOGO.map(x=>({id:uid(),...x}));
+ if(!c.tipos)c.tipos=['Remodelación','Ampliación','Obra nueva','Impermeabilización','Acabados','Mantenimiento'];
+ if(!c.proveedores)c.proveedores=[{id:uid(),nombre:'Ferretería El Roble',esp:'Materiales',tel:''},{id:uid(),nombre:'Materiales Cuauhtémoc',esp:'Cemento y block',tel:''},{id:uid(),nombre:'Cuadrilla Don Chuy',esp:'Albañilería',tel:''},{id:uid(),nombre:'Eléctrica del Norte',esp:'Material eléctrico',tel:''}];
+ return s}
+
+let S=ensureConfig({proyectos:[],partidas:[],gastos:[],cobros:[],bitacora:[],cambios:[]});
+let ui={view:'home',pid:null,tab:'resumen'};
+let loaded=!REMOTE, loadError=null;
+const proj=id=>S.proyectos.find(p=>p.id==id);
+
+/* ---------- Sincronización con Google Sheets ---------- */
+const SCH={
+ proyectos:'id,folio,cliente,tel,direccion,tipo,inicio:d,fin:d,estatus',
+ partidas:'id,pid,concepto,unidad,cant:n,pu:n,costoEst:n,avance:n,ini:d,fin:d',
+ cambios:'id,pid,fecha:d,concepto,monto:n,costo:n,estatus,avance:n',
+ gastos:'id,pid,partidaId,fecha:d,proveedor,concepto,monto:n,pagado:b,vence:d',
+ cobros:'id,pid,fecha:d,concepto,monto:n,pagado:b',
+ bitacora:'id,pid,fecha:d,nota',
+ catalogo:'id,concepto,unidad,pu:n,costoPct:n',
+ tipos:'id,nombre',
+ proveedores:'id,nombre,esp,tel'};
+function norm(k,r){const o={};SCH[k].split(',').forEach(s=>{const [f,t]=s.split(':');const v=r[f];o[f]=t==='n'?(Number(v)||0):t==='b'?(v===true||v==='true'):String(v??'')});return o}
+function remoteState(){
+ const C=S.config,E=C.empresa,seen=new Set();
+ const R={
+  proyectos:S.proyectos,partidas:S.partidas,cambios:S.cambios,
+  gastos:S.gastos.map(g=>({...g,pagado:g.pagado!==false})),
+  cobros:S.cobros,bitacora:S.bitacora,
+  catalogo:C.catalogo.map(x=>({id:x.id,concepto:x.c,unidad:x.u,pu:x.pu,costoPct:x.k})),
+  tipos:C.tipos.filter(t=>!seen.has(t)&&seen.add(t)).map(t=>({id:t,nombre:t})),
+  proveedores:C.proveedores};
+ Object.keys(SCH).forEach(k=>{R[k]=R[k].map(r=>norm(k,r))});
+ R.config={nombre:E.nombre||'',responsable:E.responsable||'',tel:E.tel||'',correo:E.correo||'',rfc:E.rfc||'',direccion:E.direccion||'',iva:Number(C.iva)||0,margen:Number(C.margen)||0,umbral:Number(C.umbral)||0};
+ return R}
+let snap={}, syncing=false, again=false, timer=null, needPinOpen=false;
+function makeSnap(R){const s={};Object.keys(SCH).forEach(k=>{s[k]={};R[k].forEach(r=>{s[k][r.id]=JSON.stringify(r)})});s.config={};Object.keys(R.config).forEach(k=>{s.config[k]=JSON.stringify(R.config[k])});return s}
+function diff(){
+ const R=remoteState(),up={},del={},cfg={};let n=0;
+ Object.keys(SCH).forEach(k=>{
+  const ids=new Set(),u=[];
+  R[k].forEach(r=>{ids.add(r.id);if((snap[k]||{})[r.id]!==JSON.stringify(r))u.push(r)});
+  const d=Object.keys(snap[k]||{}).filter(id=>!ids.has(id));
+  if(u.length)up[k]=u;if(d.length)del[k]=d;n+=u.length+d.length});
+ Object.keys(R.config).forEach(k=>{if((snap.config||{})[k]!==JSON.stringify(R.config[k])){cfg[k]=R.config[k];n++}});
+ return {up,del,cfg,n,R}}
+function setStatus(st,msg){
+ const e=document.getElementById('sync');if(!e)return;
+ const t={local:'',ok:'☁ Guardado',saving:'Guardando…',pending:'Cambios sin guardar…',error:'⚠ Sin conexión, reintentando'}[st]||'';
+ e.textContent=t;e.className='sync'+(st==='error'?' err':'');e.title=msg||''}
+async function api(body){
+ body.pin=lget(PINKEY)||'';
+ const res=await fetch(API_URL,{method:'POST',body:JSON.stringify(body)});
+ const j=await res.json();
+ if(!j.ok){if(j.error==='unauthorized'){askPin(true)}throw new Error(j.error||'Error del servidor')}
+ return j}
+function queueSync(){clearTimeout(timer);setStatus('pending');timer=setTimeout(doSync,400)}
+async function doSync(){
+ if(!REMOTE||!loaded)return;
+ if(syncing){again=true;return}
+ const d=diff();if(!d.n){setStatus('ok');return}
+ syncing=true;setStatus('saving');
+ try{await api({action:'batch',upserts:d.up,deletes:d.del,config:d.cfg});snap=makeSnap(d.R);setStatus('ok')}
+ catch(e){setStatus('error',e.message);if(e.message!=='unauthorized')timer=setTimeout(doSync,10000)}
+ finally{syncing=false;if(again){again=false;doSync()}}}
+function save(){
+ if(REMOTE)queueSync();
+ else lset(KEY,JSON.stringify(S))}
+function fromRemote(raw){
+ const E=raw.config||{};
+ const first=E.iva===undefined;
+ S={proyectos:raw.proyectos||[],partidas:raw.partidas||[],cambios:raw.cambios||[],gastos:raw.gastos||[],cobros:raw.cobros||[],bitacora:raw.bitacora||[],config:{}};
+ if(!first){
+  S.config={empresa:{nombre:E.nombre||'ObraControl',responsable:E.responsable||'',tel:E.tel||'',correo:E.correo||'',rfc:E.rfc||'',direccion:E.direccion||''},
+   iva:Number(E.iva)||0,margen:Number(E.margen)||0,umbral:Number(E.umbral)||0,
+   catalogo:(raw.catalogo||[]).map(x=>({id:x.id,c:x.concepto,u:x.unidad,pu:x.pu,k:x.costoPct})),
+   tipos:(raw.tipos||[]).map(x=>x.nombre),proveedores:raw.proveedores||[]}}
+ ensureConfig(S);
+ snap=first?{}:makeSnap(remoteState());
+ loaded=true;loadError=null;
+ if(first)queueSync()}
+async function loadRemote(){
+ loaded=false;loadError=null;render();
+ if(!lget(PINKEY)){askPin(false);return}
+ try{const raw=await api({action:'getAll'});fromRemote(raw);setStatus(diff().n?'pending':'ok')}
+ catch(e){if(e.message!=='unauthorized'){loadError=e.message||'No se pudo conectar'}}
+ render()}
+function askPin(wrong){
+ if(needPinOpen)return;needPinOpen=true;
+ document.getElementById('modal').innerHTML=`<div class="ov"><div class="sheet"><h3>PIN de acceso</h3><div class="mut">${wrong?'<span style="color:var(--bad)">PIN incorrecto.</span> ':''}Escribe el PIN que configuraste en el Apps Script.</div><label>PIN</label><input id="pinv" type="password" autocomplete="current-password"><div class="actions" style="margin-top:16px"><button class="p" id="pinok">Entrar</button></div></div></div>`;
+ const go=()=>{const v=document.getElementById('pinv').value.trim();if(!v)return;lset(PINKEY,v);needPinOpen=false;closeModal();loadRemote()};
+ document.getElementById('pinok').onclick=go;
+ document.getElementById('pinv').onkeydown=e=>{if(e.key==='Enter')go()};
+ document.getElementById('pinv').focus()}
+document.addEventListener('visibilitychange',()=>{
+ if(REMOTE&&loaded&&!document.hidden&&!syncing&&!diff().n&&document.getElementById('modal').innerHTML===''){
+  api({action:'getAll'}).then(raw=>{if(!diff().n&&document.getElementById('modal').innerHTML===''){fromRemote(raw);render()}}).catch(()=>{})}});
+
+/* ---------- Cálculos ---------- */
+function calc(p){
+ const pa=S.partidas.filter(x=>x.pid==p.id), ga=S.gastos.filter(x=>x.pid==p.id), co=S.cobros.filter(x=>x.pid==p.id);
+ const cb=S.cambios.filter(x=>x.pid==p.id), cbA=cb.filter(x=>x.estatus==='Aprobado');
+ const baseVenta=sum(pa,x=>x.cant*x.pu), baseCosto=sum(pa,x=>x.costoEst), extras=sum(cbA,x=>x.monto), extrasCosto=sum(cbA,x=>x.costo);
+ const contratado=baseVenta+extras, costoEst=baseCosto+extrasCosto, gastado=sum(ga,x=>x.monto);
+ const gastadoPag=sum(ga.filter(g=>g.pagado!==false),x=>x.monto), porPagar=gastado-gastadoPag;
+ const cobrado=sum(co.filter(x=>x.pagado),x=>x.monto), pend=sum(co.filter(x=>!x.pagado),x=>x.monto);
+ const fisBase=baseVenta?sum(pa,x=>x.cant*x.pu*x.avance)/baseVenta:0, fis=contratado?(sum(pa,x=>x.cant*x.pu*x.avance)+sum(cbA,x=>x.monto*(x.avance||0)))/contratado:0, fin=costoEst?gastado/costoEst:0;
+ const alerta=gastado>0&&fin>fis+(S.config.umbral/100)&&p.estatus!=='Terminado';
+ return {pa,ga,co,cb,cbA,baseVenta,baseCosto,extras,fisBase,gastadoPag,porPagar,contratado,costoEst,gastado,cobrado,pend,fis,fin,utilAct:cobrado-gastadoPag,utilProy:contratado-costoEst,sinProg:contratado-cobrado-pend,alerta};
+}
+
+/* ---------- Vistas ---------- */
+function render(){
+ const app=document.getElementById('app');
+ document.getElementById('hname').textContent=S.config.empresa.nombre||'ObraControl';
+ document.getElementById('howner').textContent=S.config.empresa.responsable?'· '+S.config.empresa.responsable:'';
+ document.getElementById('hbtn').textContent=REMOTE?'⟳ Actualizar':'Restablecer demo';
+ document.getElementById('banner').style.display=REMOTE?'none':'block';
+ if(REMOTE&&!loaded){
+  app.innerHTML=loadError?`<div class="card empty"><b>No se pudo cargar</b><div class="mut" style="margin:6px 0 12px">${esc(loadError)}</div><button class="p" onclick="loadRemote()">Reintentar</button></div>`:'<div class="empty">Cargando datos…</div>';
+  document.getElementById('nav').innerHTML='';return}
+ app.innerHTML = ui.view==='home'?vHome():ui.view==='proys'?vProys():ui.view==='cobros'?vCobros():ui.view==='conf'?vConfig():vDetalle();
+ const items=[['home','🏠','Inicio'],['proys','📁','Proyectos'],['gasto','＋','Gasto'],['cobros','💵','Cobros'],['conf','⚙️','Config']];
+ document.getElementById('nav').innerHTML=items.map(([k,i,t])=>{
+  const on=(k===ui.view)||(k==='proys'&&ui.view==='det');
+  return `<button class="${on?'on':''} ${k==='gasto'?'plus':''}" onclick="A.nav('${k}')"><span>${i}</span>${t}</button>`}).join('');
+ window.scrollTo(0,0);
+}
+function vHome(){
+ const act=S.proyectos.filter(p=>p.estatus==='Activo');
+ const all=S.proyectos.map(calc);
+ const porCobrar=sum(all,x=>x.pend), mes=new Date().toISOString().slice(0,7);
+ const gMes=sum(S.gastos.filter(g=>(g.fecha||'').startsWith(mes)),g=>g.monto);
+ const util=sum(all,x=>x.utilAct), pp=sum(all,x=>x.porPagar);
+ const alertas=act.filter(p=>calc(p).alerta).length;
+ return `<h2>Resumen general</h2>
+ <div class="grid">
+  <div class="kpi"><small>Proyectos activos</small><b>${act.length}</b></div>
+  <div class="kpi"><small>Por cobrar</small><b>${money(porCobrar)}</b></div>
+  <div class="kpi"><small>Gastado este mes</small><b>${money(gMes)}</b></div>
+  <div class="kpi"><small>Por pagar a proveedores</small><b class="${pp>0?'neg':''}">${money(pp)}</b></div>
+  <div class="kpi"><small>Utilidad en caja</small><b class="${util>=0?'pos':'neg'}">${money(util)}</b></div>
+ </div>
+ ${alertas?`<div class="alert" style="margin:12px 0">⚠️ ${alertas} proyecto(s) con gasto adelantado respecto al avance de obra.</div>`:''}
+ <h3>Proyectos activos</h3>${act.map(cardProj).join('')||'<div class="empty card">Sin proyectos activos. Crea el primero en Proyectos.</div>'}
+ <h3>Próximos cobros</h3>${listaCobros(S.cobros.filter(c=>!c.pagado).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4),true)}`;
+}
+function cardProj(p){
+ const c=calc(p);
+ return `<div class="card proj" onclick="A.open('${p.id}')">
+  <div class="row"><div><b>${esc(p.cliente)}</b><div class="mut">${esc(p.folio)} · ${esc(p.tipo)}</div></div><span class="chip ${p.estatus==='Activo'?'acc':p.estatus==='Terminado'?'ok':'warn'}">${esc(p.estatus)}</span></div>
+  <div class="lbl"><span>Avance de obra</span><span>${pct(c.fis)}</span></div><div class="bar g"><i style="width:${c.fis*100}%"></i></div>
+  <div class="lbl"><span>Costo ejercido</span><span>${pct(c.fin)}</span></div><div class="bar ${c.alerta?'r':'b'}"><i style="width:${Math.min(c.fin,1)*100}%"></i></div>
+  <div class="row mut" style="margin-top:10px"><span>Contratado ${money(c.contratado)}</span><span>Cobrado ${money(c.cobrado)}</span></div>
+  ${c.alerta?`<div class="alert">⚠️ Llevas ${pct(c.fin)} del costo con ${pct(c.fis)} de avance.</div>`:''}
+ </div>`;
+}
+function vProys(){
+ return `<div class="row"><h2>Proyectos</h2><button class="p" onclick="A.newProject()">+ Nuevo proyecto</button></div>
+ ${S.proyectos.map(cardProj).join('')||'<div class="empty card">Aún no hay proyectos</div>'}`;
+}
+function listaCobros(arr,showProj){
+ if(!arr.length) return '<div class="empty card">Sin cobros pendientes</div>';
+ return `<div class="card">${arr.map(c=>{const p=proj(c.pid);const late=!c.pagado&&c.fecha<iso(0);
+  return `<div class="row" style="padding:8px 0;border-bottom:1px solid #f0ece4">
+   <div><b>${esc(c.concepto)}</b><div class="mut">${showProj&&p?esc(p.cliente)+' · ':''}${fd(c.fecha)} ${late?'<span class="chip bad">Vencido</span>':''}</div></div>
+   <div style="text-align:right"><b>${money(c.monto)}</b> <button class="link" onclick="A.editCobro('${c.id}')">✎</button><button class="x" onclick="A.del('cobros','${c.id}')">×</button><br>${c.pagado?'<span class="chip ok">Cobrado</span>':`<button class="link" onclick="A.pago('${c.id}')">Marcar cobrado</button>`}</div></div>`}).join('')}</div>`;
+}
+function listaPagar(){
+ const arr=S.gastos.filter(g=>g.pagado===false).sort((a,b)=>(a.vence||'9').localeCompare(b.vence||'9'));
+ if(!arr.length)return '<div class="empty card">Nada por pagar</div>';
+ return `<div class="card">${arr.map(g=>{const p=proj(g.pid);const late=g.vence&&g.vence<iso(0);return `<div class="row" style="padding:8px 0;border-bottom:1px solid #f0ece4"><div><b>${esc(g.concepto)}</b><div class="mut">${esc(g.proveedor)}${p?' · '+esc(p.cliente):''}${g.vence?' · vence '+fd(g.vence):''} ${late?'<span class="chip bad">Vencido</span>':''}</div></div><div style="text-align:right"><b>${money(g.monto)}</b><br><button class="link" onclick="A.pagarGasto('${g.id}')">Marcar pagado</button></div></div>`}).join('')}</div>`;
+}
+function vCobros(){
+ const pend=S.cobros.filter(c=>!c.pagado).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+ const pag=S.cobros.filter(c=>c.pagado).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+ return `<h2>Cobros y pagos</h2><div class="kpi" style="margin-bottom:10px"><small>Total por cobrar</small><b>${money(sum(pend,c=>c.monto))}</b></div>
+ <h3>Pendientes</h3>${listaCobros(pend,true)}<h3>Cobrados</h3>${listaCobros(pag,true)}<h3>Por pagar a proveedores</h3>${listaPagar()}`;
+}
+function vDetalle(){
+ const p=proj(ui.pid); if(!p){ui.view='proys';return vProys()}
+ const c=calc(p);
+ const tabs=[['resumen','Resumen'],['partidas','Partidas'],['cambios','Extras'],['gastos','Gastos'],['cobros','Cobros'],['bitacora','Bitácora']];
+ let body='';
+ if(ui.tab==='resumen') body=tResumen(p,c);
+ if(ui.tab==='partidas') body=tPartidas(p,c);
+ if(ui.tab==='cambios') body=tCambios(p,c);
+ if(ui.tab==='gastos') body=tGastos(p,c);
+ if(ui.tab==='cobros') body=tCobros(p,c);
+ if(ui.tab==='bitacora') body=tBitacora(p);
+ return `<button class="link" onclick="A.nav('proys')">← Proyectos</button>
+ <div class="row" style="margin-top:6px"><div><h2 style="margin:0">${esc(p.cliente)}</h2><div class="mut">${esc(p.folio)} · ${esc(p.tipo)}<br>${esc(p.direccion)} · ${fd(p.inicio)} → ${fd(p.fin)}</div><button class="link" onclick="A.editProject('${p.id}')">✎ Editar datos del proyecto</button></div>
+ <select style="width:auto" onchange="A.estatus('${p.id}',this.value)">${['Activo','Pausado','Terminado'].map(e=>`<option ${e===p.estatus?'selected':''}>${e}</option>`).join('')}</select></div>
+ <div class="tabs">${tabs.map(([k,t])=>`<button class="${ui.tab===k?'on':''}" onclick="A.tab('${k}')">${t}</button>`).join('')}</div>${body}`;
+}
+function tResumen(p,c){
+ return `<div class="grid">
+  <div class="kpi"><small>Contratado</small><b>${money(c.contratado)}</b>${c.extras?'<small>incluye extras '+money(c.extras)+'</small>':''}<small>con IVA ${S.config.iva}%: ${money(c.contratado*(1+S.config.iva/100))}</small></div>
+  <div class="kpi"><small>Cobrado</small><b class="pos">${money(c.cobrado)}</b></div>
+  <div class="kpi"><small>Por cobrar</small><b>${money(c.pend)}</b></div>
+  <div class="kpi"><small>Gastado</small><b>${money(c.gastado)}</b>${c.porPagar>0?'<small class="neg">Por pagar '+money(c.porPagar)+'</small>':''}</div>
+  <div class="kpi"><small>Utilidad en caja</small><b class="${c.utilAct>=0?'pos':'neg'}">${money(c.utilAct)}</b></div>
+  <div class="kpi"><small>Utilidad proyectada</small><b class="${c.utilProy>=0?'pos':'neg'}">${money(c.utilProy)}</b><small>${c.contratado?pct(c.utilProy/c.contratado):'—'} del contrato ${c.contratado&&c.utilProy/c.contratado*100<S.config.margen?'<span class="chip warn">bajo meta '+S.config.margen+'%</span>':''}</small></div>
+ </div>
+ <div class="card" style="margin-top:10px"><h3 style="margin-top:0">Avance físico vs. financiero</h3>
+  <div class="lbl"><span>Avance de obra</span><span>${pct(c.fis)}</span></div><div class="bar g"><i style="width:${c.fis*100}%"></i></div>
+  <div class="lbl"><span>Costo ejercido (${money(c.gastado)} de ${money(c.costoEst)})</span><span>${pct(c.fin)}</span></div><div class="bar ${c.alerta?'r':'b'}"><i style="width:${Math.min(c.fin,1)*100}%"></i></div>
+  <div class="lbl"><span>Cobrado del contrato</span><span>${c.contratado?pct(c.cobrado/c.contratado):'—'}</span></div><div class="bar"><i style="width:${c.contratado?Math.min(c.cobrado/c.contratado,1)*100:0}%"></i></div>
+  ${c.alerta?`<div class="alert">⚠️ El gasto va por encima del avance. Revisa partidas con sobrecosto.</div>`:''}
+  ${c.sinProg>0?`<div class="mut" style="margin-top:10px">Hay ${money(c.sinProg)} del contrato sin programar en cobros.</div>`:''}
+ </div>
+ ${c.cb.some(x=>x.estatus==='Pendiente')?`<div class="alert" style="background:#fdf0d5;border-color:#ecd49a;color:#7a5410">Hay extras pendientes de aprobar por ${money(sum(c.cb.filter(x=>x.estatus==='Pendiente'),x=>x.monto))}. Revisa la pestaña Extras.</div>`:''}<div class="actions"><button class="s" onclick="A.estado('${p.id}')">📄 Estado de cuenta (copiar)</button></div>`;
+}
+function tPartidas(p,c){
+ const dates=c.pa.flatMap(x=>[x.ini,x.fin]).concat([p.inicio,p.fin]).filter(Boolean).sort();
+ const t0=new Date(dates[0]).getTime(),t1=new Date(dates[dates.length-1]).getTime()||t0+1,rng=Math.max(t1-t0,1);
+ const todayPos=Math.min(Math.max((Date.now()-t0)/rng,0),1)*100;
+ const rows=c.pa.map(x=>{
+  const gx=sum(S.gastos.filter(g=>g.partidaId==x.id),g=>g.monto), dev=x.costoEst-gx;
+  const l=x.ini?(new Date(x.ini)-t0)/rng*100:0, w=x.ini&&x.fin?Math.max((new Date(x.fin)-new Date(x.ini))/rng*100,2):0;
+  return `<tr><td><b>${esc(x.concepto)}</b><div class="mut">${x.cant} ${esc(x.unidad)} × ${money(x.pu)}</div>
+   <div class="gantt" style="margin-top:5px"><i style="left:${l}%;width:${w}%"></i><span style="position:absolute;left:${todayPos}%;top:0;bottom:0;border-left:2px solid var(--acc)"></span></div></td>
+   <td class="n">${money(x.cant*x.pu)}</td><td class="n">${money(x.costoEst)}</td><td class="n ${dev<0?'neg':''}">${money(gx)}</td>
+   <td class="n"><button class="link" onclick="A.avance('${x.id}')">${pct(x.avance)}</button></td><td style="white-space:nowrap"><button class="link" onclick="A.editPartida('${x.id}')">✎</button><button class="x" onclick="A.del('partidas','${x.id}')">×</button></td></tr>`}).join('');
+ return `<div class="actions"><button class="p" onclick="A.addPartida('${p.id}')">+ Partida</button></div>
+ <div class="card scroll"><table><tr><th>Concepto / cronograma</th><th class="n">Venta</th><th class="n">Costo est.</th><th class="n">Gastado</th><th class="n">Avance</th><th></th></tr>${rows||'<tr><td colspan="6" class="empty">Sin partidas</td></tr>'}
+ <tr><td><b>Total partidas</b></td><td class="n"><b>${money(c.baseVenta)}</b></td><td class="n"><b>${money(c.baseCosto)}</b></td><td class="n"><b>${money(c.gastado)}</b></td><td class="n"><b>${pct(c.fisBase)}</b></td><td></td></tr></table>
+ <div class="mut" style="margin-top:8px">La línea naranja del cronograma es hoy. Toca el % de avance para actualizarlo.</div></div>`;
+}
+function tCambios(p,c){
+ const rows=[...c.cb].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(x=>`<tr><td><b>${esc(x.concepto)}</b><div class="mut">${fd(x.fecha)}</div></td><td><span class="chip ${x.estatus==='Aprobado'?'ok':x.estatus==='Rechazado'?'bad':'warn'}">${esc(x.estatus)}</span>${x.estatus==='Aprobado'?`<div class="mut">avance ${pct(x.avance||0)}</div>`:''}</td><td class="n">${money(x.monto)}<div class="mut">costo ${money(x.costo)}</div></td><td style="white-space:nowrap"><button class="link" onclick="A.editCambio('${x.id}')">Editar</button> <button class="x" onclick="A.del('cambios','${x.id}')">×</button></td></tr>`).join('');
+ return `<div class="actions"><button class="p" onclick="A.addCambio('${p.id}')">+ Extra / cambio</button></div>
+ <div class="grid" style="margin-bottom:10px"><div class="kpi"><small>Contrato original</small><b>${money(c.baseVenta)}</b></div><div class="kpi"><small>Extras aprobados</small><b class="pos">${money(c.extras)}</b></div><div class="kpi"><small>Extras pendientes</small><b>${money(sum(c.cb.filter(x=>x.estatus==='Pendiente'),x=>x.monto))}</b></div></div>
+ <div class="card scroll"><table><tr><th>Concepto</th><th>Estatus</th><th class="n">Monto</th><th></th></tr>${rows||'<tr><td colspan="4" class="empty">Sin extras ni cambios</td></tr>'}</table><div class="mut" style="margin-top:8px">Solo los extras aprobados suman al contrato, al costo y al avance. Los gastos de un extra se asignan eligiéndolo como partida.</div></div>`;
+}
+function tGastos(p,c){
+ const rows=[...c.ga].sort((a,b)=>b.fecha.localeCompare(a.fecha)).map(g=>{const pa=S.partidas.find(x=>x.id==g.partidaId)||S.cambios.find(x=>x.id==g.partidaId);
+  return `<tr><td>${fd(g.fecha)}</td><td><b>${esc(g.concepto)}</b><div class="mut">${esc(g.proveedor)}${pa?' · '+esc(pa.concepto):''}</div></td><td class="n">${money(g.monto)}${g.pagado===false?'<br><span class="chip bad">Por pagar'+(g.vence?' · '+fd(g.vence):'')+'</span>':''}</td><td style="white-space:nowrap"><button class="link" onclick="A.editGasto('${g.id}')">Editar</button> <button class="x" onclick="A.del('gastos','${g.id}')">×</button></td></tr>`}).join('');
+ return `<div class="actions"><button class="p" onclick="A.addGasto('${p.id}')">+ Gasto</button></div>
+ <div class="card scroll"><table><tr><th>Fecha</th><th>Concepto</th><th class="n">Monto</th><th></th></tr>${rows||'<tr><td colspan="4" class="empty">Sin gastos</td></tr>'}</table></div>
+ <div class="kpi"><small>Total gastado</small><b>${money(c.gastado)}</b></div>`;
+}
+function tCobros(p,c){
+ return `<div class="actions"><button class="p" onclick="A.addCobro('${p.id}')">+ Cobro</button><button class="s" onclick="A.plan('${p.id}')">Generar plan 30/40/30</button></div>
+ <div class="grid" style="margin-bottom:10px"><div class="kpi"><small>Cobrado</small><b class="pos">${money(c.cobrado)}</b></div><div class="kpi"><small>Pendiente</small><b>${money(c.pend)}</b></div></div>
+ ${listaCobros([...c.co].sort((a,b)=>a.fecha.localeCompare(b.fecha)),false)}`;
+}
+function tBitacora(p){
+ const n=S.bitacora.filter(x=>x.pid==p.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+ return `<div class="actions"><button class="p" onclick="A.addNota('${p.id}')">+ Nota de bitácora</button></div>
+ ${n.map(x=>`<div class="card"><div class="row"><span class="mut">${fd(x.fecha)}</span><button class="x" onclick="A.del('bitacora','${x.id}')">×</button></div>${esc(x.nota)}</div>`).join('')||'<div class="empty">Sin notas</div>'}`;
+}
+function vConfig(){
+ const C=S.config,E=C.empresa;
+ const cat=C.catalogo.map(x=>`<tr><td><b>${esc(x.c)}</b></td><td>${esc(x.u)}</td><td class="n">${money(x.pu)}</td><td class="n">${Math.round(x.k*100)}%</td><td class="n"><button class="link" onclick="A.cfgPartida('${x.id}')">Editar</button> <button class="x" onclick="A.cfgPartidaDel('${x.id}')">×</button></td></tr>`).join('');
+ const prov=C.proveedores.map(x=>`<tr><td><b>${esc(x.nombre)}</b><div class="mut">${esc(x.esp)}${x.tel?' · '+esc(x.tel):''}</div></td><td class="n"><button class="link" onclick="A.cfgProv('${x.id}')">Editar</button> <button class="x" onclick="A.cfgProvDel('${x.id}')">×</button></td></tr>`).join('');
+ return `<h2>Configuración</h2>
+ <div class="card"><div class="row"><b>Datos de la empresa</b><button class="s" onclick="A.cfgEmpresa()">Editar</button></div>
+  <div class="mut" style="margin-top:6px"><b style="color:var(--ink)">${esc(E.nombre)}</b>${E.responsable?' · '+esc(E.responsable):''}<br>${[E.tel,E.correo].filter(Boolean).map(esc).join(' · ')||'Sin teléfono ni correo'}<br>${E.rfc?'RFC '+esc(E.rfc):'Sin RFC'}${E.direccion?' · '+esc(E.direccion):''}</div></div>
+ <div class="card"><div class="row"><b>Parámetros</b><button class="s" onclick="A.cfgParams()">Editar</button></div>
+  <div class="mut" style="margin-top:6px">IVA: ${C.iva}%<br>Margen de utilidad objetivo: ${C.margen}%<br>Alerta si el costo ejercido supera el avance por ${C.umbral} puntos</div></div>
+ <div class="row"><h3>Catálogo de partidas</h3><button class="p" onclick="A.cfgPartida()">+ Agregar</button></div>
+ <div class="card scroll"><table><tr><th>Concepto</th><th>Unidad</th><th class="n">Precio</th><th class="n">Costo %</th><th></th></tr>${cat||'<tr><td colspan="5" class="empty">Catálogo vacío</td></tr>'}</table><div class="mut" style="margin-top:8px">El costo % es el costo estimado como porcentaje del precio al cliente. Se usa al crear partidas.</div></div>
+ <div class="row"><h3>Tipos de obra</h3><button class="p" onclick="A.cfgTipo()">+ Agregar</button></div>
+ <div class="card">${C.tipos.map((t,i)=>`<span class="chip acc" style="margin:3px">${esc(t)} <button class="x" style="font-size:14px" onclick="A.cfgTipoDel(${i})">×</button></span>`).join('')||'<span class="mut">Sin tipos</span>'}</div>
+ <div class="row"><h3>Proveedores y subcontratistas</h3><button class="p" onclick="A.cfgProv()">+ Agregar</button></div>
+ <div class="card scroll"><table>${prov||'<tr><td class="empty">Sin proveedores</td></tr>'}</table><div class="mut" style="margin-top:8px">Aparecen como sugerencia al registrar un gasto.</div></div>
+ <h3>Datos</h3><div class="card"><div class="actions" style="margin:0"><button class="s" onclick="A.respaldo()">Copiar respaldo</button><button class="s" onclick="A.restaurar()">Restaurar respaldo</button>${REMOTE?'<button class="s" onclick="A.cargarEjemplo()">Cargar datos de ejemplo</button>':''}</div>
+  <div class="mut" style="margin-top:8px">${REMOTE?'Tus datos viven en el Google Sheet. Restaurar un respaldo reemplaza también lo que hay en el Sheet.':'Modo local: los datos se guardan solo en este navegador.'}</div></div>`;
+}
+
+/* ---------- Formularios y acciones ---------- */
+function closeModal(){document.getElementById('modal').innerHTML=''}
+function partOpts(id){return [['','Sin partida']].concat(S.partidas.filter(x=>x.pid==id).map(x=>[x.id,x.concepto])).concat(S.cambios.filter(x=>x.pid==id&&x.estatus==='Aprobado').map(x=>[x.id,'Extra: '+x.concepto]))}
+function form(title,fields,onSave,extra,saveLabel){
+ const f=fields.map(x=>{
+  const v=x.v??'';
+  let inp;
+  if(x.t==='select') inp=`<select id="f_${x.k}">${x.o.map(o=>`<option value="${esc(o[0])}" ${o[0]==v?'selected':''}>${esc(o[1])}</option>`).join('')}</select>`;
+  else if(x.t==='area') inp=`<textarea id="f_${x.k}">${esc(v)}</textarea>`;
+  else inp=(x.list?`<datalist id="dl_${x.list}">${S.config.proveedores.map(p=>`<option value="${esc(p.nombre)}">`).join('')}</datalist>`:'')+`<input id="f_${x.k}" ${x.list?'list="dl_'+x.list+'"':''} type="${x.t||'text'}" value="${esc(v)}" ${x.t==='number'?'inputmode="decimal" step="any"':''}>`;
+  return `<div style="${x.half?'':'grid-column:1/-1'}"><label>${x.l}</label>${inp}</div>`}).join('');
+ document.getElementById('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet"><h3>${title}</h3><div class="two">${f}</div>${extra||''}<div class="actions" style="margin-top:16px"><button class="p" id="msave">${saveLabel||'Guardar'}</button><button class="s" onclick="closeModal()">Cancelar</button></div></div></div>`;
+ document.getElementById('msave').onclick=()=>{
+  const o={};fields.forEach(x=>{const e=document.getElementById('f_'+x.k);o[x.k]=x.t==='number'?parseFloat(e.value):e.value});
+  for(const x of fields){if(x.req&&(o[x.k]===''||Number.isNaN(o[x.k])||o[x.k]==null)){document.getElementById('f_'+x.k).focus();return}}
+  if(onSave(o)!==false){closeModal()}
+ };
+}
+const A={
+ nav(v){ if(v==='gasto'){return A.addGasto(ui.view==='det'?ui.pid:null)} ui.view=v;render()},
+ hbtn(){ if(REMOTE){A.refresh()}else{A.reset()} },
+ async refresh(){ if(syncing||diff().n){await doSync()} loadRemote() },
+ ask(t,fn,lbl){document.getElementById('modal').innerHTML=`<div class="ov"><div class="sheet"><h3>${t}</h3><div class="actions"><button class="p" id="yes">${lbl||'Eliminar'}</button><button class="s" onclick="closeModal()">Cancelar</button></div></div></div>`;document.getElementById('yes').onclick=()=>{fn();save();closeModal();render()}},
+ open(id){ui.view='det';ui.pid=id;ui.tab='resumen';render()},
+ tab(t){ui.tab=t;render()},
+ estatus(id,v){proj(id).estatus=v;save();render()},
+ reset(){A.ask('¿Restablecer datos de ejemplo?',()=>{const cf=S.config;S=demo();S.config=cf;ensureConfig(S);ui={view:'home',pid:null,tab:'resumen'}},'Sí, restablecer')},
+ cargarEjemplo(){A.ask('¿Agregar 3 proyectos de ejemplo al Sheet?',()=>{const d=demo();['proyectos','partidas','cambios','gastos','cobros','bitacora'].forEach(k=>{S[k]=S[k].concat(d[k])})},'Agregar')},
+ del(coll,id){
+  A.ask('¿Eliminar registro?',()=>{S[coll]=S[coll].filter(x=>x.id!=id);if(coll==='partidas'||coll==='cambios')S.gastos.forEach(g=>{if(g.partidaId==id)g.partidaId=''})})
+ },
+ pago(id){const c=S.cobros.find(x=>x.id==id);c.pagado=true;c.fecha=c.fecha>iso(0)?iso(0):c.fecha;save();render()},
+ pagarGasto(id){S.gastos.find(x=>x.id==id).pagado=true;save();render()},
+ newProject(){
+  const cat=S.config.catalogo.map((x,i)=>`<div class="cat"><input type="checkbox" id="c${i}"><span style="flex:1">${esc(x.c)}<span class="mut"> · ${money(x.pu)}/${esc(x.u)}</span></span><input type="number" id="q${i}" value="1" min="0" step="any"></div>`).join('');
+  form('Nuevo proyecto',[
+   {k:'cliente',l:'Cliente',req:1},{k:'tel',l:'Teléfono',half:1},{k:'tipo',l:'Tipo de obra',t:'select',o:S.config.tipos.map(t=>[t,t]),half:1},
+   {k:'direccion',l:'Dirección de la obra'},{k:'inicio',l:'Fecha de inicio',t:'date',v:iso(0),half:1,req:1},{k:'fin',l:'Fecha de entrega',t:'date',v:iso(45),half:1,req:1}
+  ],o=>{
+   const n=Math.max(0,...S.proyectos.map(p=>parseInt(String(p.folio).replace(/\D/g,''))||0))+1;const id=uid();
+   S.proyectos.push({id,folio:'P-'+String(n).padStart(3,'0'),cliente:o.cliente,tel:o.tel,direccion:o.direccion,tipo:o.tipo,inicio:o.inicio,fin:o.fin,estatus:'Activo'});
+   const days=Math.max((new Date(o.fin)-new Date(o.inicio))/864e5,1);const sel=S.config.catalogo.map((x,i)=>[x,i]).filter(([x,i])=>document.getElementById('c'+i).checked);
+   sel.forEach(([x,i],j)=>{const q=parseFloat(document.getElementById('q'+i).value)||1;const a=Math.round(days/sel.length*j),b=Math.round(days/sel.length*(j+1));
+    S.partidas.push({id:uid(),pid:id,concepto:x.c,unidad:x.u,cant:q,pu:x.pu,costoEst:Math.round(q*x.pu*x.k),avance:0,
+     ini:new Date(new Date(o.inicio).getTime()+a*864e5).toISOString().slice(0,10),fin:new Date(new Date(o.inicio).getTime()+b*864e5).toISOString().slice(0,10)})});
+   save();ui.view='det';ui.pid=id;ui.tab='partidas';render();
+  },`<label style="margin-top:14px">Partidas del catálogo (cantidad estimada)</label><div>${cat||'<div class="mut">El catálogo está vacío. Agrega conceptos en Config.</div>'}</div><div class="mut" style="margin-top:6px">El cronograma se reparte automático; luego puedes ajustar partidas.</div>`,'Crear proyecto');
+ },
+ editProject(id){const p=proj(id);const tipos=S.config.tipos.includes(p.tipo)?S.config.tipos:S.config.tipos.concat([p.tipo]);form('Editar proyecto',[{k:'cliente',l:'Cliente',v:p.cliente,req:1},{k:'tel',l:'Teléfono',v:p.tel,half:1},{k:'tipo',l:'Tipo de obra',t:'select',o:tipos.map(t=>[t,t]),v:p.tipo,half:1},{k:'direccion',l:'Dirección',v:p.direccion},{k:'inicio',l:'Inicio',t:'date',v:p.inicio,half:1,req:1},{k:'fin',l:'Entrega',t:'date',v:p.fin,half:1,req:1}],o=>{Object.assign(p,o);save();render()},`<div style="margin-top:14px"><button class="link" style="color:var(--bad)" onclick="A.delProject('${id}')">Eliminar proyecto</button></div>`)},
+ delProject(id){A.ask('¿Eliminar este proyecto y todos sus datos?',()=>{S.proyectos=S.proyectos.filter(x=>x.id!=id);['partidas','gastos','cobros','bitacora','cambios'].forEach(k=>{S[k]=S[k].filter(x=>x.pid!=id)});ui.view='proys';ui.pid=null})},
+ addPartida(pid){
+  form('Nueva partida',[{k:'cat',l:'Tomar del catálogo (opcional)',t:'select',o:[['','— Partida nueva —']].concat(S.config.catalogo.map(x=>[x.id,x.c]))},{k:'concepto',l:'Concepto',req:1},{k:'unidad',l:'Unidad',v:'m²',half:1},{k:'cant',l:'Cantidad',t:'number',v:1,half:1,req:1},
+   {k:'pu',l:'Precio unitario al cliente',t:'number',half:1,req:1},{k:'costoEst',l:'Costo estimado total',t:'number',half:1,req:1},
+   {k:'ini',l:'Inicio',t:'date',v:iso(0),half:1},{k:'fin',l:'Fin',t:'date',v:iso(10),half:1}],
+   o=>{S.partidas.push({id:uid(),pid,concepto:o.concepto,unidad:o.unidad,cant:o.cant,pu:o.pu,costoEst:o.costoEst,avance:0,ini:o.ini,fin:o.fin});save();render()});
+  document.getElementById('f_cat').onchange=e=>{const x=S.config.catalogo.find(c=>c.id==e.target.value);if(!x)return;const q=parseFloat(document.getElementById('f_cant').value)||1;document.getElementById('f_concepto').value=x.c;document.getElementById('f_unidad').value=x.u;document.getElementById('f_pu').value=x.pu;document.getElementById('f_costoEst').value=Math.round(q*x.pu*x.k)};
+ },
+ editPartida(id){const x=S.partidas.find(p=>p.id==id);form('Editar partida',[{k:'concepto',l:'Concepto',v:x.concepto,req:1},{k:'unidad',l:'Unidad',v:x.unidad,half:1},{k:'cant',l:'Cantidad',t:'number',v:x.cant,half:1,req:1},{k:'pu',l:'Precio unitario al cliente',t:'number',v:x.pu,half:1,req:1},{k:'costoEst',l:'Costo estimado total',t:'number',v:x.costoEst,half:1,req:1},{k:'ini',l:'Inicio',t:'date',v:x.ini,half:1},{k:'fin',l:'Fin',t:'date',v:x.fin,half:1}],o=>{Object.assign(x,o);save();render()})},
+ avance(id){
+  const x=S.partidas.find(p=>p.id==id);
+  form('Avance de '+esc(x.concepto),[{k:'av',l:'% de avance (0 a 100)',t:'number',v:Math.round(x.avance*100),req:1}],o=>{x.avance=Math.min(Math.max(o.av,0),100)/100;save();render()});
+ },
+ addGasto(pid){
+  if(!S.proyectos.length)return;
+  const pr=pid||S.proyectos.find(p=>p.estatus==='Activo')?.id||S.proyectos[0].id;
+  form('Registrar gasto',[
+   {k:'pid',l:'Proyecto',t:'select',o:S.proyectos.map(p=>[p.id,p.cliente+' · '+p.folio]),v:pr},
+   {k:'partidaId',l:'Partida',t:'select',o:partOpts(pr),v:''},
+   {k:'concepto',l:'Concepto',req:1},{k:'proveedor',l:'Proveedor',half:1,list:'provs'},{k:'monto',l:'Monto',t:'number',half:1,req:1},{k:'fecha',l:'Fecha',t:'date',v:iso(0),half:1},{k:'pagado',l:'Estado de pago',t:'select',o:[['si','Pagado'],['no','Por pagar']],v:'si',half:1},{k:'vence',l:'Vence (si queda por pagar)',t:'date',half:1}
+  ],o=>{S.gastos.push({id:uid(),pid:o.pid,partidaId:o.partidaId,fecha:o.fecha,proveedor:o.proveedor,concepto:o.concepto,monto:o.monto,pagado:o.pagado!=='no',vence:o.vence});save();ui.view='det';ui.pid=o.pid;ui.tab='gastos';render()});
+  document.getElementById('f_pid').onchange=e=>{document.getElementById('f_partidaId').innerHTML=partOpts(e.target.value).map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')};
+ },
+ editGasto(id){const g=S.gastos.find(x=>x.id==id);form('Editar gasto',[{k:'partidaId',l:'Partida',t:'select',o:partOpts(g.pid),v:g.partidaId||''},{k:'concepto',l:'Concepto',v:g.concepto,req:1},{k:'proveedor',l:'Proveedor',v:g.proveedor,half:1,list:'provs'},{k:'monto',l:'Monto',t:'number',v:g.monto,half:1,req:1},{k:'fecha',l:'Fecha',t:'date',v:g.fecha,half:1},{k:'pagado',l:'Estado de pago',t:'select',o:[['si','Pagado'],['no','Por pagar']],v:g.pagado===false?'no':'si',half:1},{k:'vence',l:'Vence (si queda por pagar)',t:'date',v:g.vence||''}],o=>{Object.assign(g,{partidaId:o.partidaId,concepto:o.concepto,proveedor:o.proveedor,monto:o.monto,fecha:o.fecha,pagado:o.pagado!=='no',vence:o.vence});save();render()})},
+ addCobro(pid){
+  form('Nuevo cobro',[{k:'concepto',l:'Concepto (anticipo, estimación…)',req:1},{k:'monto',l:'Monto',t:'number',half:1,req:1},{k:'fecha',l:'Fecha',t:'date',v:iso(7),half:1},
+   {k:'pagado',l:'Estado',t:'select',o:[['no','Pendiente'],['si','Ya cobrado']],v:'no'}],
+   o=>{S.cobros.push({id:uid(),pid,concepto:o.concepto,monto:o.monto,fecha:o.fecha,pagado:o.pagado==='si'});save();render()});
+ },
+ editCobro(id){const c=S.cobros.find(x=>x.id==id);form('Editar cobro',[{k:'concepto',l:'Concepto',v:c.concepto,req:1},{k:'monto',l:'Monto',t:'number',v:c.monto,half:1,req:1},{k:'fecha',l:'Fecha',t:'date',v:c.fecha,half:1},{k:'pagado',l:'Estado',t:'select',o:[['no','Pendiente'],['si','Ya cobrado']],v:c.pagado?'si':'no'}],o=>{Object.assign(c,{concepto:o.concepto,monto:o.monto,fecha:o.fecha,pagado:o.pagado==='si'});save();render()})},
+ plan(pid){
+  const p=proj(pid),c=calc(p);if(!c.contratado)return;
+  const base=c.co.length?c.sinProg:c.contratado; if(base<=0)return;
+  const d=Math.max((new Date(p.fin)-new Date(p.inicio))/864e5,1);
+  [['Anticipo 30%',.3,0],['Estimación 1 (40%)',.4,Math.round(d/2)],['Finiquito (30%)',.3,d]].forEach(([n,f,o])=>
+   S.cobros.push({id:uid(),pid,concepto:n,monto:Math.round(base*f),fecha:new Date(new Date(p.inicio).getTime()+o*864e5).toISOString().slice(0,10),pagado:false}));
+  save();render();
+ },
+ addCambio(pid){A.cambioForm(null,pid)},
+ editCambio(id){const x=S.cambios.find(c=>c.id==id);A.cambioForm(x,x.pid)},
+ cambioForm(x,pid){form(x?'Editar extra / cambio':'Nuevo extra / cambio',[{k:'concepto',l:'Concepto',v:x?.concepto,req:1},{k:'monto',l:'Precio al cliente',t:'number',v:x?.monto,half:1,req:1},{k:'costo',l:'Costo estimado',t:'number',v:x?.costo,half:1,req:1},{k:'fecha',l:'Fecha',t:'date',v:x?.fecha||iso(0),half:1},{k:'estatus',l:'Estatus',t:'select',o:[['Pendiente','Pendiente de aprobar'],['Aprobado','Aprobado por el cliente'],['Rechazado','Rechazado']],v:x?.estatus||'Pendiente',half:1},{k:'av',l:'% de avance (si está aprobado)',t:'number',v:Math.round((x?.avance||0)*100),half:1},{k:'cobro',l:'¿Agregar cobro pendiente por este extra?',t:'select',o:[['no','No'],['si','Sí']],half:1}],o=>{const d={concepto:o.concepto,monto:o.monto,costo:o.costo,fecha:o.fecha,estatus:o.estatus,avance:Math.min(Math.max(o.av||0,0),100)/100};if(x)Object.assign(x,d);else S.cambios.push({id:uid(),pid,...d});if(o.cobro==='si')S.cobros.push({id:uid(),pid,fecha:iso(14),concepto:'Extra: '+o.concepto,monto:o.monto,pagado:false});save();render()})},
+ addNota(pid){form('Nota de bitácora',[{k:'fecha',l:'Fecha',t:'date',v:iso(0)},{k:'nota',l:'¿Qué pasó hoy en la obra?',t:'area',req:1}],o=>{S.bitacora.push({id:uid(),pid,fecha:o.fecha,nota:o.nota});save();render()})},
+ estado(pid){
+  const p=proj(pid),c=calc(p),E=S.config.empresa;
+  const t=`${E.nombre}${E.rfc?' · RFC '+E.rfc:''}${E.tel?' · '+E.tel:''}\nESTADO DE CUENTA — ${p.folio}\nCliente: ${p.cliente}\nObra: ${p.tipo} (${p.direccion})\n\nContrato original: ${money(c.baseVenta)}\nExtras aprobados: ${money(c.extras)}\nMonto del contrato: ${money(c.contratado)}\nPagos recibidos: ${money(c.cobrado)}\nSaldo pendiente: ${money(c.contratado-c.cobrado)}\nAvance de obra: ${pct(c.fis)}\n\n`+
+   [...c.co].sort((a,b)=>a.fecha.localeCompare(b.fecha)).map(x=>`• ${fd(x.fecha)} — ${x.concepto}: ${money(x.monto)} (${x.pagado?'pagado':'pendiente'})`).join('\n');
+  document.getElementById('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet"><h3>Estado de cuenta</h3><textarea id="et" style="min-height:230px" readonly>${esc(t)}</textarea><div class="actions"><button class="p" id="cp">Copiar</button><button class="s" onclick="closeModal()">Cerrar</button></div></div></div>`;
+  document.getElementById('cp').onclick=()=>{const e=document.getElementById('et');e.select();try{navigator.clipboard.writeText(t).then(()=>{document.getElementById('cp').textContent='¡Copiado!'}).catch(()=>{})}catch(_){}};
+ },
+ /* Configuración */
+ cfgEmpresa(){const E=S.config.empresa;form('Datos de la empresa',[{k:'nombre',l:'Nombre de la empresa o contratista',v:E.nombre,req:1},{k:'responsable',l:'Propietario / responsable',v:E.responsable},{k:'tel',l:'Teléfono',v:E.tel,half:1},{k:'correo',l:'Correo',v:E.correo,half:1},{k:'rfc',l:'RFC',v:E.rfc,half:1},{k:'direccion',l:'Dirección',v:E.direccion}],o=>{Object.assign(S.config.empresa,o);save();render()})},
+ cfgParams(){const C=S.config;form('Parámetros generales',[{k:'iva',l:'IVA (%)',t:'number',v:C.iva,half:1,req:1},{k:'margen',l:'Margen de utilidad objetivo (%)',t:'number',v:C.margen,half:1,req:1},{k:'umbral',l:'Alertar cuando el costo ejercido supere el avance por (puntos %)',t:'number',v:C.umbral,req:1}],o=>{C.iva=o.iva;C.margen=o.margen;C.umbral=o.umbral;save();render()})},
+ cfgPartida(id){const x=id?S.config.catalogo.find(c=>c.id==id):null;form(x?'Editar partida del catálogo':'Nueva partida del catálogo',[{k:'c',l:'Concepto',v:x?.c,req:1},{k:'u',l:'Unidad',v:x?.u||'m²',half:1},{k:'pu',l:'Precio unitario al cliente',t:'number',v:x?.pu,half:1,req:1},{k:'kp',l:'Costo estimado como % del precio (ej. 65)',t:'number',v:x?Math.round(x.k*100):65,req:1}],o=>{const d={c:o.c,u:o.u,pu:o.pu,k:Math.min(Math.max(o.kp,0),200)/100};if(x)Object.assign(x,d);else S.config.catalogo.push({id:uid(),...d});save();render()})},
+ cfgPartidaDel(id){A.ask('¿Quitar esta partida del catálogo?',()=>{S.config.catalogo=S.config.catalogo.filter(x=>x.id!=id)})},
+ cfgTipo(){form('Nuevo tipo de obra',[{k:'t',l:'Nombre',req:1}],o=>{S.config.tipos.push(o.t);save();render()})},
+ cfgTipoDel(i){S.config.tipos.splice(i,1);save();render()},
+ cfgProv(id){const x=id?S.config.proveedores.find(c=>c.id==id):null;form(x?'Editar proveedor':'Nuevo proveedor o subcontratista',[{k:'nombre',l:'Nombre',v:x?.nombre,req:1},{k:'esp',l:'Especialidad',v:x?.esp,half:1},{k:'tel',l:'Teléfono',v:x?.tel,half:1}],o=>{if(x)Object.assign(x,o);else S.config.proveedores.push({id:uid(),...o});save();render()})},
+ cfgProvDel(id){A.ask('¿Quitar este proveedor?',()=>{S.config.proveedores=S.config.proveedores.filter(x=>x.id!=id)})},
+ respaldo(){const t=JSON.stringify(S);document.getElementById('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet"><h3>Respaldo de datos</h3><div class="mut">Copia este texto y guárdalo en una nota o archivo. Sirve para restaurar tus datos.</div><textarea id="rt" style="min-height:200px" readonly>${esc(t)}</textarea><div class="actions"><button class="p" id="cp">Copiar</button><button class="s" onclick="closeModal()">Cerrar</button></div></div></div>`;document.getElementById('cp').onclick=()=>{document.getElementById('rt').select();try{navigator.clipboard.writeText(t).then(()=>{document.getElementById('cp').textContent='¡Copiado!'}).catch(()=>{})}catch(_){}}},
+ restaurar(){document.getElementById('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet"><h3>Restaurar respaldo</h3><div class="mut">Pega aquí el texto del respaldo. Reemplaza los datos actuales${REMOTE?', incluidos los del Sheet':''}.</div><textarea id="rt" style="min-height:200px"></textarea><div class="mut" id="rerr" style="color:var(--bad)"></div><div class="actions"><button class="p" id="ri">Restaurar</button><button class="s" onclick="closeModal()">Cancelar</button></div></div></div>`;document.getElementById('ri').onclick=()=>{try{const d=JSON.parse(document.getElementById('rt').value);if(!Array.isArray(d.proyectos))throw 0;S=ensureConfig(d);save();closeModal();ui={view:'conf',pid:null,tab:'resumen'};render()}catch(e){document.getElementById('rerr').textContent='El texto no es un respaldo válido.'}}}
+};
+
+/* ---------- Arranque ---------- */
+(function boot(){
+ if(!REMOTE){
+  let d=null;try{const r=lget(KEY);if(r)d=JSON.parse(r)}catch(e){}
+  S=ensureConfig(d||demo());setStatus('local');render();return}
+ loadRemote();
+})();
+</script>
+</body>
+</html>
